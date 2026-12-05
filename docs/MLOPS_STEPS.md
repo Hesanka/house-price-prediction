@@ -62,7 +62,7 @@ uv run dvc remote add -d origin "https://dagshub.com/$env:DAGSHUB_OWNER/$env:DAG
 uv run dvc remote modify origin --local auth basic
 uv run dvc remote modify origin --local user $env:DAGSHUB_OWNER
 uv run dvc remote modify origin --local password $env:DAGSHUB_TOKEN
-uv run dvc add data/raw/houses_for_sale_properties_2022_2023.csv data/raw/ikman_western_houses_2025.csv
+uv run dvc add data/raw/houses_for_sale_properties_2022_2023.csv data/raw/ikman_western_houses_2025.csv data/raw/ikman_western_houses.csv
 uv run dvc add data/processed/cleaned_22_23_house_catboost_ready.csv data/processed/cleaned_25_house_catboost_ready.csv
 uv run dvc add data/production/labelled.csv
 uv run dvc push
@@ -160,6 +160,7 @@ $url = $env:HF_SPACE_URL
 uv run python replayer/replay.py $url --mode normal --rows 50 --no-feedback   # healthy traffic
 uv run python replayer/replay.py $url --mode bug --rows 30 --no-feedback      # 422 contract errors
 uv run python replayer/replay.py $url --mode future --rows 300               # 2025 market + feedback
+uv run python replayer/replay.py $url --mode recent --rows 300               # Oct-Dec 2026 + feedback
 gh workflow run monitor.yml            # or Actions → Monitor → Run workflow
 gh workflow run retrain.yml -f reason="drill"
 ```

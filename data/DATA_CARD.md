@@ -7,7 +7,7 @@ pretty_name: Sri Lanka Western Province House Prices (ikman.lk 2022-2026)
 size_categories: [10K<n<100K]
 ---
 
-# Sri Lanka Western Province House Prices (ikman.lk, 2022-2023 and 2025-2026)
+# Sri Lanka Western Province House Prices (ikman.lk, 2022-2023, 2025 and 2026)
 
 ## Summary
 Cleaned listings of **houses for sale** in Sri Lanka's Western Province (Colombo, Gampaha and
@@ -20,9 +20,12 @@ market inflation. Prepared for the CM3720 Machine Learning assessment (Universit
 | `train.csv` | 15,158 | Sep 2022 - Apr 2023 | model training |
 | `eval.csv` | 3,818 | Sep 2022 - Apr 2023 | random 20% hold-out (model selection, quality gate) |
 | `future.csv` | 7,615 | Nov 2025 - Jan 2026 | out-of-time test + production replay |
+| `recent.csv` | 1,167 | Oct - Dec 2026 | second out-of-time test + production replay |
 
-Raw inputs: 44,074 (2022-23) and 13,437 (2025-26) scraped ads before cleaning.
-Districts (all splits): Colombo 72%, Gampaha 21%, Kalutara 7%.
+Raw inputs: 44,074 (2022-23), 13,437 (2025-26) and 1,416 (Oct-Dec 2026, scraped 5 Dec 2026)
+ads before cleaning; 18 ads of the 2026 scrape already present in the 2025 scrape were removed.
+Districts: Colombo 72%, Gampaha 21%, Kalutara 7% in 2022-26; the 2026 scrape is balanced
+(Colombo 395, Gampaha 384, Kalutara 388).
 
 ## Sources
 * ikman.lk "Houses for sale" ads, Western Province (public listings; seller names and phone
@@ -63,6 +66,9 @@ boilerplate and "similar ads" removed). Code: `src/data.py` in the GitHub reposi
 * The LVI measures land value; using it to deflate house prices assumes buildings follow
   land-value trends. Recent LVI values are CBSL estimates.
 * There is a 2.5-year gap (Apr 2023 - Nov 2025) with no listings.
+* The 2026 scrape has no year in its posting dates ("05 Dec 3:40 pm"); the year is inferred
+  from the scrape date. The CBSL LVI is only published to 2025 H2, so 2026 listings use the
+  2025 H2 index (2026 market growth is not deflated).
 
 ## Citation
 ikman.lk (Saltside Technologies) public listings; Central Bank of Sri Lanka, Land Valuation

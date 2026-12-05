@@ -16,8 +16,8 @@ listing prices on ikman.lk vary widely for similar houses. A transparent estimat
 sellers and valuers sanity-check a price and see *which* attributes drive it.
 
 ## Approach
-* **Data**: ~57k scraped ikman.lk house ads (Sep 2022 - Apr 2023 and Nov 2025 - Jan 2026) →
-  26.6k clean, de-duplicated listings. See [`data/DATA_CARD.md`](data/DATA_CARD.md).
+* **Data**: ~59k scraped ikman.lk house ads (Sep 2022 - Apr 2023, Nov 2025 - Jan 2026 and
+  Oct - Dec 2026) → 27.8k clean, de-duplicated listings. See [`data/DATA_CARD.md`](data/DATA_CARD.md).
 * **Inflation-aware target**: prices are deflated with the **CBSL Land Valuation Indicator** of
   the district and half-year (`log(price × 100 / LVI)`), and re-inflated with the latest LVI at
   prediction time - so a model trained on 2022-23 can price houses today.
@@ -26,7 +26,8 @@ sellers and valuers sanity-check a price and see *which* attributes drive it.
   storeys, furnished).
 * **Models**: Linear Regression and Decision Tree baselines vs LightGBM, XGBoost and
   **CatBoost** (selected), tuned with **Optuna** (TPE, early stopping on an inner split).
-* **Validation**: random 20% hold-out of 2022-23 **and** an out-of-time test on 2025-26 listings.
+* **Validation**: random 20% hold-out of 2022-23 **and** two out-of-time tests: Nov 2025 - Jan 2026
+  and Oct - Dec 2026 (the newest listings, also used to simulate production traffic).
 * **Explainability**: SHAP beeswarm / bar / dependence / waterfall plots (`reports/figures`)
   and per-prediction SHAP factors in the app.
 
@@ -39,6 +40,11 @@ sellers and valuers sanity-check a price and see *which* attributes drive it.
 | Linear Regression | baseline | 0.363 | 0.235 | 0.732 | 44.0% | 0.390 | 0.715 |
 | Decision Tree | baseline | 0.334 | 0.213 | 0.755 | 47.6% | 0.408 | 0.685 |
 | XGBoost | ensemble | 0.267 | 0.164 | 0.828 | 57.5% | 0.481 | 0.638 |
+
+**Newest data (Oct - Dec 2026, 1,167 listings, never seen in training):** MAPE 0.323,
+median APE 0.238, within ±20% 41.6%, R² (log) 0.713.
+By district: Colombo 0.267, Gampaha 0.362,
+Kalutara 0.340 MAPE - the drop outside Colombo reflects the Colombo-heavy training data.
 
 CatBoost was selected because it generalises best to the **out-of-time** 2025-26 market
 (lowest MAPE and highest R² there), handles the high-cardinality `sub_location` natively with
