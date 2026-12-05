@@ -1,0 +1,65 @@
+# Central configuration for the Western Province house price pipeline.
+data:
+  history_files:            # 2022-2023 listings: used for train / eval
+    - data/processed/cleaned_22_23_house_catboost_ready.csv
+  future_files:             # Dec 2025 - Jan 2026 listings: out-of-time test + production replay
+    - data/processed/cleaned_25_house_catboost_ready.csv
+  lvi_file: data/land/land_valuation_indicator_values.csv
+  production_file: data/production/labelled.csv   # feedback from the live app (DVC)
+  districts: [colombo, gampaha, kalutara]
+  eval_frac: 0.2
+  seed: 42
+  # Sanity bounds (rows outside are treated as data-entry errors)
+  min_price_lkr: 2000000
+  max_price_lkr: 1500000000
+  min_house_sqft: 300
+  max_house_sqft: 15000
+  min_land_perches: 1.5
+  max_land_perches: 200
+  max_bedrooms: 10
+  max_bathrooms: 10
+  min_price_per_sqft: 2000
+  max_price_per_sqft: 150000
+
+features:
+  categorical: [district, sub_location]
+  numeric:
+    - house_sqft
+    - land_perches
+    - bedrooms
+    - bathrooms
+    - lat
+    - lon
+    - is_brand_new
+    - is_luxury
+    - storeys
+    - is_furnished
+  target: log_real_price      # log(price deflated by CBSL land valuation index)
+
+model:
+  type: catboost
+  iterations: 2000
+  learning_rate: 0.05
+  depth: 8
+  l2_leaf_reg: 3.0
+  loss_function: RMSE
+  early_stopping_rounds: 100
+  use_tuned: true            # use reports/best_params.json if present
+
+tuning:
+  n_trials: 25
+  timeout_sec: 900
+
+gate:
+  metric: mape               # lower is better
+  min_improvement: 0.0       # challenger must be <= champion - min_improvement
+
+monitoring:
+  drift_p_value: 0.05
+  drift_share_threshold: 0.3
+  min_rows: 100
+  min_labelled_rows: 200
+
+registry:
+  model_name: western-house-price
+  alias: champion
