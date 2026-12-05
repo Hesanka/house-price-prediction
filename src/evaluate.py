@@ -1,7 +1,8 @@
 """Evaluate the trained model and produce SHAP explanations.
 
 Outputs
-  reports/eval_metrics.json     metrics on eval (random hold-out) and future (out-of-time)
+  reports/eval_metrics.json     metrics on eval (random hold-out), future (Nov 2025 - Jan 2026)
+                                and recent (Oct - Dec 2026), both out-of-time
   reports/shap_importance.json  mean |SHAP| per feature (consumed by the dashboard)
   reports/figures/*.png         SHAP beeswarm, bar, dependence, waterfall + diagnostics
 """
@@ -136,9 +137,11 @@ def main() -> None:
     model = load_model()
     eval_ = pd.read_csv(path("data/prepared/eval.csv"))
     future = pd.read_csv(path("data/prepared/future.csv"))
+    recent = pd.read_csv(path("data/prepared/recent.csv"))
 
     pred_eval = predict_price(model, eval_)
     pred_future = predict_price(model, future)
+    pred_recent = predict_price(model, recent) if len(recent) else None
     metrics = {
         "eval": regression_metrics(eval_["price_lkr"], pred_eval),
         "future": regression_metrics(future["price_lkr"], pred_future),
@@ -147,6 +150,12 @@ def main() -> None:
             for d, part in eval_.groupby("district")
         },
     }
+    if pred_recent is not None:
+        metrics["recent"] = regression_metrics(recent["price_lkr"], pred_recent)
+        metrics["recent_by_district"] = {
+            d: regression_metrics(part["price_lkr"], pred_recent[part.index])
+            for d, part in recent.groupby("district")
+        }
     # Flat keys used by the gate and the dashboard.
     metrics.update(
         {
@@ -155,6 +164,7 @@ def main() -> None:
         }
     )
     metrics["future_mape"] = metrics["future"]["mape"]
+    metrics["recent_mape"] = metrics.get("recent", {}).get("mape")
 
     diagnostics(eval_, pred_eval)
     importance = shap_report(model, eval_)
@@ -179,6 +189,7 @@ def main() -> None:
         with mlflow.start_run(run_id=run_id):
             mlflow.log_metrics({f"eval_{k}": v for k, v in metrics["eval"].items()})
             mlflow.log_metrics({f"future_{k}": v for k, v in metrics["future"].items()})
+            mlflow.log_metrics({f"recent_{k}": v for k, v in metrics.get("recent", {}).items()})
             mlflow.log_artifacts(str(FIG), artifact_path="figures")
             mlflow.log_artifact(str(path("reports/shap_importance.json")))
     except Exception as exc:  # noqa: BLE001
@@ -186,7 +197,8 @@ def main() -> None:
 
     print(
         json.dumps(
-            {k: metrics[k] for k in ("mape", "median_ape", "r2_log", "future_mape")}, indent=2
+            {k: metrics[k] for k in ("mape", "median_ape", "r2_log", "future_mape", "recent_mape")},
+            indent=2,
         )
     )
 

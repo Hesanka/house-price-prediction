@@ -19,14 +19,26 @@ stages:
       hash: md5
       md5: 41f7342afb12d3b37452846bf4b0f600
       size: 150
+    - path: data/raw/ikman_western_houses.csv
+      hash: md5
+      md5: 14a81644aaa7ec0f234509b8c5478491
+      size: 2183985
+    - path: data/raw/ikman_western_houses_2025.csv
+      hash: md5
+      md5: 4c3553cbbab75c45e86d22dbeaa08d8f
+      size: 23513611
     - path: src/config.py
       hash: md5
       md5: 5d396031fe97b16af88337f2a4ed043d
       size: 381
     - path: src/data.py
       hash: md5
-      md5: 0cce2eacd780e691533f9493102ca3fa
-      size: 10555
+      md5: bd509c6a9e5a20fae5728544d48ffc41
+      size: 11345
+    - path: src/ingest.py
+      hash: md5
+      md5: 707f3a28c2beb5d5e5681b1e1007b995
+      size: 3244
     params:
       params.yaml:
         data:
@@ -34,6 +46,10 @@ stages:
           - data/processed/cleaned_22_23_house_catboost_ready.csv
           future_files:
           - data/processed/cleaned_25_house_catboost_ready.csv
+          recent_file: data/raw/ikman_western_houses.csv
+          recent_scraped_on: '2026-12-05'
+          recent_exclude_files:
+          - data/raw/ikman_western_houses_2025.csv
           lvi_file: data/land/land_valuation_indicator_values.csv
           production_file: data/production/labelled.csv
           districts:
@@ -61,6 +77,10 @@ stages:
       hash: md5
       md5: 9bf31d519f8eaa6900a772d56a009304
       size: 1098709
+    - path: data/prepared/recent.csv
+      hash: md5
+      md5: 2318afc81c15ebf64acad4f5dc1d7006
+      size: 163218
     - path: data/prepared/train.csv
       hash: md5
       md5: 8b15e43ad798ec0e501ef562856c375d
@@ -135,14 +155,18 @@ stages:
       hash: md5
       md5: 9bf31d519f8eaa6900a772d56a009304
       size: 1098709
+    - path: data/prepared/recent.csv
+      hash: md5
+      md5: 2318afc81c15ebf64acad4f5dc1d7006
+      size: 163218
     - path: models/model.cbm
       hash: md5
       md5: 5d2f8c80dcd8c9773679afde78703ef7
       size: 23191848
     - path: src/evaluate.py
       hash: md5
-      md5: e63c6c8227bc80b2460b0ff83a28c10a
-      size: 6883
+      md5: dd1e3edec1ab290462d67ffc553cc1ef
+      size: 7793
     - path: src/metrics.py
       hash: md5
       md5: f0dc5854f6c77a730686e97ea35abde4
@@ -154,12 +178,12 @@ stages:
       size: 46
     - path: reports/eval_metrics.json
       hash: md5
-      md5: 769c0a688096cf458031df67d77768f8
-      size: 2251
+      md5: b591c418eaccd2b787fd3d7d92580d9e
+      size: 3844
     - path: reports/figures
       hash: md5
-      md5: b60b33c567a497a0a42e688c2a204802.dir
-      size: 704414
+      md5: fb247c798cf33e0284dc508cb3b3f647.dir
+      size: 703828
       nfiles: 9
     - path: reports/shap_importance.json
       hash: md5
