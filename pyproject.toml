@@ -1,0 +1,50 @@
+[project]
+name = "western-house-price"
+version = "0.1.0"
+description = "House price prediction for Sri Lanka's Western Province with an MLOps workflow"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "catboost>=1.2.7",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.8",
+    "pandas>=2.2",
+    "numpy>=1.26,<2.3",
+    "httpx>=0.27",
+    "gradio>=5.0",
+]
+
+[dependency-groups]
+ml = [
+    "shap>=0.46",
+    "matplotlib>=3.9",
+    "scikit-learn>=1.5",
+    "lightgbm>=4.5",
+    "xgboost>=2.1",
+    "optuna>=4.0",
+    "mlflow>=2.16",
+    "dagshub>=0.3",
+    "dvc[s3]>=3.55",
+    "pyyaml>=6.0",
+    "huggingface-hub>=0.25",
+    "scipy>=1.13",
+    "psycopg[binary]>=3.2",
+]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+default-groups = ["ml", "dev"]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

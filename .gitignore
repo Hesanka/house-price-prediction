@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Secrets
+.env
+.env.*
+!.env.example
+.dvc/config.local
+
+# MLflow / local artifacts
+mlruns/
+mlflow.db
+catboost_info/
+
+# Data and models are versioned with DVC (DagsHub), not Git
+/data/raw/*.csv
+/data/processed/*.csv
+/data/rental dataset/
+/data/features/*.csv
+/models/
+/data/prepared/
+/monitoring/current.csv
+/monitoring/drift_report.html
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dashboard
+dashboard/node_modules/
+dashboard/.next/
+dashboard/.env*.local
+dashboard/.vercel
+
+# Course PDFs (not ours to redistribute)
+docs/*.pdf
