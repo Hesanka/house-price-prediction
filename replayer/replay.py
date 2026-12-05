@@ -2,7 +2,8 @@
 
 Modes
   normal  2022-2023 eval listings (same distribution as training), no feedback
-  future  Dec 2025 - Jan 2026 listings (real market shift) with delayed price feedback
+  future  Nov 2025 - Jan 2026 listings (real market shift) with delayed price feedback
+  recent  Oct - Dec 2026 listings (newest scrape) with delayed price feedback
   bug     a client bug that sends land size in sqft instead of perches -> 422 contract errors
 
   uv run python replayer/replay.py https://USER-SPACE.hf.space --mode future --rows 300
@@ -21,8 +22,18 @@ import httpx
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-FIELDS = ["district", "sub_location", "house_sqft", "land_perches", "bedrooms", "bathrooms",
-          "storeys", "is_brand_new", "is_luxury", "is_furnished"]
+FIELDS = [
+    "district",
+    "sub_location",
+    "house_sqft",
+    "land_perches",
+    "bedrooms",
+    "bathrooms",
+    "storeys",
+    "is_brand_new",
+    "is_luxury",
+    "is_furnished",
+]
 
 
 def payload(row: pd.Series, mode: str) -> dict:
@@ -41,7 +52,7 @@ def payload(row: pd.Series, mode: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("url")
-    parser.add_argument("--mode", choices=["normal", "future", "bug"], default="normal")
+    parser.add_argument("--mode", choices=["normal", "future", "recent", "bug"], default="normal")
     parser.add_argument("--rows", type=int, default=100)
     parser.add_argument("--start", type=int, default=0, help="offset into the source file")
     parser.add_argument("--workers", type=int, default=4)
@@ -49,9 +60,9 @@ def main() -> None:
     parser.add_argument("--feedback-delay", type=float, default=5.0)
     args = parser.parse_args()
 
-    source = "future" if args.mode == "future" else "eval"
+    source = args.mode if args.mode in ("future", "recent") else "eval"
     df = pd.read_csv(ROOT / f"data/prepared/{source}.csv")
-    df = df.sample(frac=1, random_state=7).iloc[args.start: args.start + args.rows]
+    df = df.sample(frac=1, random_state=7).iloc[args.start : args.start + args.rows]
     headers = {"X-API-Key": os.getenv("PREDICT_API_KEY", "")}
     client = httpx.Client(base_url=args.url.rstrip("/"), timeout=60, headers=headers)
 
@@ -70,14 +81,16 @@ def main() -> None:
         ape = [abs(b["predicted_price_lkr"] - a) / a for b, a in ok]
         print(f"MAPE vs listed price on accepted rows: {sum(ape) / len(ape):.3f}")
 
-    if args.mode == "future" and not args.no_feedback and ok:
+    if args.mode in ("future", "recent") and not args.no_feedback and ok:
         print(f"sending feedback in {args.feedback_delay}s ...")
         time.sleep(args.feedback_delay)
 
         def fb(item):
             body, actual = item
-            return client.post("/feedback", json={"request_id": body["request_id"],
-                                                  "actual_price_lkr": float(actual)}).status_code
+            return client.post(
+                "/feedback",
+                json={"request_id": body["request_id"], "actual_price_lkr": float(actual)},
+            ).status_code
 
         with ThreadPoolExecutor(args.workers) as pool:
             fcodes = pd.Series(list(pool.map(fb, ok))).value_counts().to_dict()

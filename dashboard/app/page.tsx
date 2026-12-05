@@ -131,13 +131,13 @@ export default async function Page() {
         <div className="card span-6">
           <h2>Offline validation (release {data?.release ? when(data.release.created_at) : 'N/A'})</h2>
           <table>
-            <thead><tr><th>Metric</th><th className="num">Eval (2022-23 hold-out)</th><th className="num">Out-of-time (2025-26)</th><th className="num">Live (feedback)</th></tr></thead>
+            <thead><tr><th>Metric</th><th className="num">Eval 2022-23</th><th className="num">Nov 2025-Jan 2026</th><th className="num">Oct-Dec 2026</th><th className="num">Live (feedback)</th></tr></thead>
             <tbody>
-              <tr><td>MAPE</td><td className="num">{pct(ev.eval?.mape)}</td><td className="num">{pct(ev.future?.mape)}</td><td className="num">{pct(pred.live_mape)}</td></tr>
-              <tr><td>Median APE</td><td className="num">{pct(ev.eval?.median_ape)}</td><td className="num">{pct(ev.future?.median_ape)}</td><td className="num">{pct(mon.live?.median_ape)}</td></tr>
-              <tr><td>Within ±20%</td><td className="num">{pct(ev.eval?.within_20pct)}</td><td className="num">{pct(ev.future?.within_20pct)}</td><td className="num">{pct(mon.live?.within_20pct)}</td></tr>
-              <tr><td>R² (log price)</td><td className="num">{num(ev.eval?.r2_log)}</td><td className="num">{num(ev.future?.r2_log)}</td><td className="num">{num(mon.live?.r2_log)}</td></tr>
-              <tr><td>Rows</td><td className="num">{ev.eval?.n ?? 'N/A'}</td><td className="num">{ev.future?.n ?? 'N/A'}</td><td className="num">{pred.labelled ?? 'N/A'}</td></tr>
+              <tr><td>MAPE</td><td className="num">{pct(ev.eval?.mape)}</td><td className="num">{pct(ev.future?.mape)}</td><td className="num">{pct(ev.recent?.mape)}</td><td className="num">{pct(pred.live_mape)}</td></tr>
+              <tr><td>Median APE</td><td className="num">{pct(ev.eval?.median_ape)}</td><td className="num">{pct(ev.future?.median_ape)}</td><td className="num">{pct(ev.recent?.median_ape)}</td><td className="num">{pct(mon.live?.median_ape)}</td></tr>
+              <tr><td>Within ±20%</td><td className="num">{pct(ev.eval?.within_20pct)}</td><td className="num">{pct(ev.future?.within_20pct)}</td><td className="num">{pct(ev.recent?.within_20pct)}</td><td className="num">{pct(mon.live?.within_20pct)}</td></tr>
+              <tr><td>R² (log price)</td><td className="num">{num(ev.eval?.r2_log)}</td><td className="num">{num(ev.future?.r2_log)}</td><td className="num">{num(ev.recent?.r2_log)}</td><td className="num">{num(mon.live?.r2_log)}</td></tr>
+              <tr><td>Rows</td><td className="num">{ev.eval?.n ?? 'N/A'}</td><td className="num">{ev.future?.n ?? 'N/A'}</td><td className="num">{ev.recent?.n ?? 'N/A'}</td><td className="num">{pred.labelled ?? 'N/A'}</td></tr>
             </tbody>
           </table>
           <p className="muted" style={{ marginBottom: 0 }}>
