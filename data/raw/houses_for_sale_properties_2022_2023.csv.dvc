@@ -1,0 +1,5 @@
+outs:
+- md5: b869e3a8fe0de892baa5663a17beeadd
+  size: 50387320
+  hash: md5
+  path: houses_for_sale_properties_2022_2023.csv

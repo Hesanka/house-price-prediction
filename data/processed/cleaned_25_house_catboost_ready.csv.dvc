@@ -1,0 +1,5 @@
+outs:
+- md5: 77810f7ab06a03ddd8f9a8391ccaa92f
+  size: 42823036
+  hash: md5
+  path: cleaned_25_house_catboost_ready.csv
