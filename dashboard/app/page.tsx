@@ -11,20 +11,24 @@ const num = (x: unknown, d = 3) => (x == null || Number.isNaN(Number(x)) ? 'N/A'
 const mn = (x: unknown) => (x == null ? 'N/A' : `Rs. ${(Number(x) / 1e6).toFixed(2)} Mn`);
 const when = (x: unknown) => (x ? new Date(String(x)).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : 'never');
 
+// Production = the release on `main` of the Hugging Face model repo (the Streamlit app serves it
+// and re-checks every 5 minutes). Liveness of the app itself is shown by its latest events.
 async function health() {
-  const url = process.env.HF_SPACE_URL;
-  if (!url) return { tone: 'neutral' as Tone, label: 'Space URL not configured', version: '', body: {} as Json };
+  const repo = process.env.HF_MODEL_REPO;
+  if (!repo) return { tone: 'neutral' as Tone, label: 'HF_MODEL_REPO not configured', version: '', body: {} as Json };
   try {
-    const r = await fetch(url.replace(/\/$/, '') + '/health', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
-    if (!r.ok) return { tone: 'critical' as Tone, label: `HTTP ${r.status}`, version: '', body: {} };
-    const body = (await r.json()) as Json;
-    return { tone: (body.status === 'healthy' ? 'good' : 'warning') as Tone,
-      label: body.status === 'healthy' ? 'Healthy' : 'Degraded', version: String(body.model_version || ''), body };
+    const base = `https://huggingface.co/${repo}/resolve/main`;
+    const opts = { cache: 'no-store' as const, signal: AbortSignal.timeout(10000) };
+    const r = await fetch(`${base}/release.json`, opts);
+    if (!r.ok) return { tone: 'critical' as Tone, label: `Model repo HTTP ${r.status}`, version: '', body: {} };
+    const release = (await r.json()) as Json;
+    const lookup = await fetch(`${base}/location_lookup.json`, opts).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+    return { tone: 'good' as Tone, label: 'Released', version: String(release.version || ''),
+      body: { ...release, lvi_period: (lookup as Json).lvi_latest_period } as Json };
   } catch {
-    return { tone: 'warning' as Tone, label: 'Unreachable or waking up (free Space sleeps)', version: '', body: {} };
+    return { tone: 'warning' as Tone, label: 'Model repo unreachable', version: '', body: {} };
   }
 }
-
 async function load(version: string) {
   const sql = db();
   if (!sql) return null;
@@ -76,6 +80,8 @@ function Tile({ label, value, note }: { label: string; value: string; note?: str
 
 export default async function Page() {
   const h = await health();
+  const appUrl = process.env.APP_URL;
+  const modelUrl = process.env.HF_MODEL_REPO ? `https://huggingface.co/${process.env.HF_MODEL_REPO}` : '';
   let data: Awaited<ReturnType<typeof load>> = null;
   let dbError = '';
   try { data = await load(h.version); } catch (e) { dbError = String(e).slice(0, 200); }
@@ -84,6 +90,7 @@ export default async function Page() {
   const mon: Json = data?.monitor?.payload || {};
   const req: Json = data?.req || {};
   const pred: Json = data?.pred || {};
+  const lastEvent = data?.recent?.[0]?.created_at;
   const rate = (n: number) => (req.total ? pct(n / req.total) : 'N/A');
   const versionMatch = h.version && data?.release && data.release.model_version === h.version;
   const shapRows = (ev.shap?.features || []).slice(0, 10).map((f: Json) => ({ label: f.label, value: f.mean_abs_shap }));
@@ -95,21 +102,21 @@ export default async function Page() {
     <main>
       <h1>Western Province House Price Model · Operations</h1>
       <p className="sub">
-        Model health, validation metrics, drift and explainability. CatBoost on ikman.lk listings, served from a
-        Hugging Face Space; events stored in Neon Postgres. Refresh to update.
+        Model health, validation metrics, drift and explainability. CatBoost on ikman.lk listings, served by a Streamlit
+        app (model released to a Hugging Face model repo); events stored in Neon Postgres. Refresh to update.
       </p>
 
       <div className="grid">
         <div className="card span-12" style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
-          <div><div className="tile-label">Service</div><Badge tone={h.tone}>{h.label}</Badge></div>
-          <div><div className="tile-label">Serving model</div><span className="mono">{h.version ? h.version.slice(0, 12) : 'unknown'}</span></div>
+          <div><div className="tile-label">Production model</div><Badge tone={h.tone}>{h.label}</Badge></div>
+          <div><div className="tile-label">Version (git SHA)</div><span className="mono">{h.version ? h.version.slice(0, 12) : 'unknown'}</span></div>
           <div><div className="tile-label">Market index</div>{h.body.lvi_period ?? 'N/A'}</div>
           <div><div className="tile-label">Release snapshot</div>
-            {versionMatch ? <Badge tone="good">matches serving model</Badge>
+            {versionMatch ? <Badge tone="good">matches production model</Badge>
               : <Badge tone="warning">{data?.release ? 'different version' : 'none'}</Badge>}</div>
-          <div><div className="tile-label">Telemetry</div>
-            <Badge tone={h.body.telemetry ? 'good' : 'neutral'}>{h.body.telemetry ? 'on' : 'off / unknown'}</Badge></div>
-          {process.env.HF_SPACE_URL && <a href={process.env.HF_SPACE_URL}>Open the app ↗</a>}
+          <div><div className="tile-label">Last app event</div>{when(lastEvent)}</div>
+          {appUrl && <a href={appUrl}>Open the app ↗</a>}
+          {modelUrl && <a href={modelUrl}>Model on Hugging Face ↗</a>}
         </div>
       </div>
 

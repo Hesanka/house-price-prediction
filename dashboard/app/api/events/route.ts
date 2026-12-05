@@ -1,4 +1,4 @@
-// Authenticated event intake: the Hugging Face Space POSTs prediction / feedback /
+// Authenticated event intake: the Streamlit app (and the replayer) POST prediction / feedback /
 // request events here; they are validated and persisted to Neon Postgres.
 import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
@@ -7,7 +7,7 @@ import { db } from '@/lib/db';
 export const runtime = 'nodejs';
 
 const version = z.string().min(1).max(100);
-const source = z.enum(['api', 'ui']).default('api');
+const source = z.enum(['api', 'ui', 'replay']).default('api');
 const event = z.discriminatedUnion('event', [
   z.object({
     event: z.literal('prediction'), request_id: z.string().uuid(), model_version: version,

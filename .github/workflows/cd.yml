@@ -16,8 +16,7 @@ env:
   DAGSHUB_REPO: ${{ vars.DAGSHUB_REPO }}
   DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
   ALLOW_FIRST_MODEL: ${{ vars.ALLOW_FIRST_MODEL }}
-  HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
-  HF_SPACE_URL: ${{ vars.HF_SPACE_URL }}
+  HF_MODEL_REPO: ${{ vars.HF_MODEL_REPO }}
   MLFLOW_DISABLE_AGENT_HINT: "1"
 
 jobs:
@@ -51,11 +50,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release
-      - name: Upload bundle to Hugging Face Space and smoke-test
+      - name: Publish model to the Hugging Face model repo and smoke-test the artifact
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          PREDICT_API_KEY: ${{ secrets.PREDICT_API_KEY }}
-        run: uv run python scripts/deploy_space.py --wait-minutes 25
+        run: uv run python scripts/deploy.py
 
   promote:
     needs: deploy

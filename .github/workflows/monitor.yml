@@ -17,7 +17,7 @@ env:
   DAGSHUB_REPO: ${{ vars.DAGSHUB_REPO }}
   DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
   DATABASE_URL: ${{ secrets.DATABASE_URL }}
-  HF_SPACE_URL: ${{ vars.HF_SPACE_URL }}
+  HF_MODEL_REPO: ${{ vars.HF_MODEL_REPO }}
 
 jobs:
   drift:

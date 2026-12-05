@@ -10,3 +10,13 @@ reports
 tests
 **/__pycache__
 .env*
+models
+version.txt
+.dvc
+.github
+monitoring
+replayer
+scripts
+src
+.ruff_cache
+.pytest_cache

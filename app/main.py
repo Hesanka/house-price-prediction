@@ -1,4 +1,4 @@
-"""FastAPI prediction service + Gradio UI (served together on one Hugging Face Docker Space).
+"""FastAPI prediction service + Gradio UI (local / Docker; the public app is the Streamlit UI).
 
 Routes
   GET  /health    service status + model version (git SHA of the release)

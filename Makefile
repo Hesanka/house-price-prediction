@@ -1,5 +1,5 @@
 # Linux / CI / Git Bash helpers. On Windows PowerShell run the `uv run ...` commands directly.
-.PHONY: install lint format test data experiments tune repro gate promote serve docker-build docker-run dvc-auth deploy monitor
+.PHONY: install lint format test data experiments tune repro gate promote serve docker-build docker-run dvc-auth deploy ui monitor
 
 install: ; uv sync
 lint: ; uv run ruff check .
@@ -20,7 +20,8 @@ dvc-auth:
 	@uv run dvc remote modify origin --local user "$$DAGSHUB_OWNER"
 	@uv run dvc remote modify origin --local password "$$DAGSHUB_TOKEN"
 
-deploy: ; uv run python scripts/deploy_space.py
+deploy: ; uv run python scripts/deploy.py
+ui: ; uv run --with streamlit streamlit run ui/streamlit_app.py
 monitor:
 	uv run python -m monitoring.export --hours 168 --out monitoring/current.csv
 	uv run python -m monitoring.drift_check --current monitoring/current.csv

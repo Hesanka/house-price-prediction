@@ -41,3 +41,6 @@ dashboard/.vercel
 
 # Course PDFs (not ours to redistribute)
 docs/*.pdf
+
+# Hugging Face model downloads (app/fetch_model.py)
+.model_cache/

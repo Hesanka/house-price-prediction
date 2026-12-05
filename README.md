@@ -5,10 +5,11 @@ rooms and location, explains every estimate with **SHAP**, and runs as a monitor
 
 | | Link |
 |---|---|
-| Live app (Gradio UI + FastAPI) | `https://huggingface.co/spaces/<hf-user>/western-house-price` |
+| Live app (Streamlit Community Cloud) | `https://<app>.streamlit.app` (sleeps when idle: click "wake up", ~1 min) |
+| Production model (HF model repo, `main` + one tag per release) | `https://huggingface.co/<hf-user>/western-house-price-model` |
 | Monitoring dashboard (Vercel) | `https://<project>.vercel.app` |
 | Dataset + data card (HF Datasets) | `https://huggingface.co/datasets/<hf-user>/western-province-house-prices` |
-| Data & experiments (DagsHub: DVC + MLflow) | `https://dagshub.com/<user>/western-house-price` |
+| Data & experiments (DagsHub: DVC + MLflow) | `https://dagshub.com/<user>/house-price-prediction` |
 
 ## Why
 House prices in the Western Province moved sharply after the 2022 economic crisis, and
@@ -64,7 +65,9 @@ bedrooms. See `reports/figures/shap_summary.png`.
 GitHub (code, CI/CD/CT) ──► DagsHub (DVC data + MLflow runs/registry)
    │ push main                         ▲ dvc push / mlflow log
    ▼                                   │
-GitHub Actions ── gate ──► Hugging Face Docker Space (FastAPI + Gradio, port 7860)
+GitHub Actions ── gate ──► Hugging Face model repo (model.cbm + release.json, tag = git SHA)
+   │                                    │ loaded (re-checked every 5 min)
+   │                         Streamlit Community Cloud app (UI + SHAP); FastAPI runs locally/Docker
    ▲  monitor / retrain                 │ prediction, feedback, request events (HTTPS)
    │                                    ▼
    └──── Neon Postgres ◄──── Vercel Next.js dashboard (/api/events + health/metrics UI)
@@ -76,10 +79,11 @@ Full step-by-step runbook: [`docs/MLOPS_STEPS.md`](docs/MLOPS_STEPS.md).
 src/          data prep, experiments, tuning, training, evaluation (SHAP), gate, registry
 app/          FastAPI service + Gradio UI + telemetry
 monitoring/   export from Neon, drift check (KS / chi-square), live metrics
-replayer/     production traffic simulator (normal / future / bug modes)
-scripts/      deploy to HF Space, publish dataset, snapshots, live check
+replayer/     production traffic simulator (normal / future / recent / bug modes)
+scripts/      release (HF model + smoke test), publish dataset, snapshots, live check
+ui/           public Streamlit app (+ its requirements.txt for Streamlit Cloud)
 dashboard/    Next.js monitoring dashboard for Vercel (+ schema.sql for Neon)
-deploy/       Space Dockerfile, README and serving requirements
+deploy/       serving requirements for the FastAPI Docker image (Dockerfile at the repo root)
 reports/      metrics, experiment table, tuned params, SHAP figures
 dvc.yaml      prepare → train → evaluate pipeline   params.yaml  all settings
 ```

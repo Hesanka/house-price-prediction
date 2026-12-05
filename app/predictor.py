@@ -45,9 +45,10 @@ ROOT = Path(os.getenv("APP_ROOT", Path(__file__).resolve().parents[1]))
 
 
 def read_version() -> str:
-    version_file = ROOT / "version.txt"
-    if version_file.exists():
-        return version_file.read_text().strip()
+    """Git SHA of the release: version.txt (written at release/download time) or MODEL_VERSION."""
+    for f in (ROOT / "version.txt", ROOT / "models" / "version.txt"):
+        if f.exists():
+            return f.read_text().strip()
     return os.getenv("MODEL_VERSION", "dev")
 
 
