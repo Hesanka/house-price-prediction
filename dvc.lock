@@ -138,12 +138,12 @@ stages:
     outs:
     - path: models/model.cbm
       hash: md5
-      md5: 5d2f8c80dcd8c9773679afde78703ef7
+      md5: c018661d857e977c519b1dd2d0dfd31f
       size: 23191848
     - path: reports/run_info.json
       hash: md5
-      md5: 0dc00036a40473f3df7edcaa39b7a769
-      size: 710
+      md5: 2ae7d38c344cec01bac392d2aa9cdbfd
+      size: 762
   evaluate:
     cmd: uv run python -m src.evaluate
     deps:
@@ -161,7 +161,7 @@ stages:
       size: 163218
     - path: models/model.cbm
       hash: md5
-      md5: 5d2f8c80dcd8c9773679afde78703ef7
+      md5: c018661d857e977c519b1dd2d0dfd31f
       size: 23191848
     - path: src/evaluate.py
       hash: md5
@@ -182,8 +182,8 @@ stages:
       size: 3844
     - path: reports/figures
       hash: md5
-      md5: fb247c798cf33e0284dc508cb3b3f647.dir
-      size: 703828
+      md5: cd520a6cb861e8c1fa374a778780efbd.dir
+      size: 704825
       nfiles: 9
     - path: reports/shap_importance.json
       hash: md5
