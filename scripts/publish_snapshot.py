@@ -1,7 +1,7 @@
 """Write a release or monitoring snapshot to Neon Postgres (read by the Vercel dashboard).
 
-  release : reports/eval_metrics.json + run_info.json + shap_importance.json + hashes
-  monitor : monitoring/drift_summary.json
+release : reports/eval_metrics.json + run_info.json + shap_importance.json + hashes
+monitor : monitoring/drift_summary.json
 """
 
 from __future__ import annotations

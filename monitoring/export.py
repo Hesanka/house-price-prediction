@@ -1,7 +1,7 @@
 """Export recent production rows for drift checks, or labelled rows for retraining.
 
-  python -m monitoring.export --hours 24 --out monitoring/current.csv
-  python -m monitoring.export --hours 720 --labelled-only --append-to data/production/labelled.csv
+python -m monitoring.export --hours 24 --out monitoring/current.csv
+python -m monitoring.export --hours 720 --labelled-only --append-to data/production/labelled.csv
 """
 
 from __future__ import annotations

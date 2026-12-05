@@ -22,8 +22,15 @@ from pathlib import Path
 import httpx
 from huggingface_hub import HfApi
 
-SAMPLE = {"district": "colombo", "sub_location": "maharagama", "house_sqft": 1800,
-          "land_perches": 10, "bedrooms": 3, "bathrooms": 2, "storeys": 2}
+SAMPLE = {
+    "district": "colombo",
+    "sub_location": "maharagama",
+    "house_sqft": 1800,
+    "land_perches": 10,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "storeys": 2,
+}
 MODEL_FILES = ("model.cbm", "location_lookup.json", "serving_meta.json")
 
 
@@ -85,9 +92,13 @@ def main() -> None:
     api.create_repo(args.repo, repo_type="space", space_sdk="docker", exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         build_bundle(Path(tmp), version)
-        commit = api.upload_folder(repo_id=args.repo, repo_type="space", folder_path=tmp,
-                                   commit_message=f"Release {version}",
-                                   delete_patterns=["app/**", "models/**"])
+        commit = api.upload_folder(
+            repo_id=args.repo,
+            repo_type="space",
+            folder_path=tmp,
+            commit_message=f"Release {version}",
+            delete_patterns=["app/**", "models/**"],
+        )
     print(f"Space commit {commit.oid}; model sha256 {digest}")
 
     if args.skip_smoke:

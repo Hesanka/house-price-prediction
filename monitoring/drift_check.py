@@ -55,17 +55,37 @@ def check(reference: pd.DataFrame, current: pd.DataFrame, cfg: dict) -> dict:
     for col in NUMERIC:
         ref, cur = reference[col].dropna().to_numpy(), current[col].dropna().to_numpy()
         stat, p = stats.ks_2samp(ref, cur)
-        features.append({"feature": col, "type": "numeric", "test": "ks", "statistic": float(stat),
-                         "p_value": float(p), "psi": psi(ref, cur),
-                         "ref_mean": float(ref.mean()), "cur_mean": float(cur.mean()),
-                         "drifted": bool(p < cfg["drift_p_value"])})
+        features.append(
+            {
+                "feature": col,
+                "type": "numeric",
+                "test": "ks",
+                "statistic": float(stat),
+                "p_value": float(p),
+                "psi": psi(ref, cur),
+                "ref_mean": float(ref.mean()),
+                "cur_mean": float(cur.mean()),
+                "drifted": bool(p < cfg["drift_p_value"]),
+            }
+        )
     for col in CATEGORICAL:
         p, js = categorical_test(reference[col].astype(str), current[col].astype(str))
-        features.append({"feature": col, "type": "categorical", "test": "chi2", "statistic": js,
-                         "p_value": p, "drifted": bool(p < cfg["drift_p_value"])})
+        features.append(
+            {
+                "feature": col,
+                "type": "categorical",
+                "test": "chi2",
+                "statistic": js,
+                "p_value": p,
+                "drifted": bool(p < cfg["drift_p_value"]),
+            }
+        )
     drifted = [f["feature"] for f in features if f["drifted"]]
-    return {"features": features, "drifted_features": drifted,
-            "drift_share": len(drifted) / len(features)}
+    return {
+        "features": features,
+        "drifted_features": drifted,
+        "drift_share": len(drifted) / len(features),
+    }
 
 
 def html_report(summary: dict) -> str:
@@ -77,14 +97,16 @@ def html_report(summary: dict) -> str:
     )
     live = summary.get("live") or {}
     live_html = "".join(f"<li>{k}: {v:.4f}</li>" for k, v in live.items() if isinstance(v, float))
-    return (f"<html><body style='font-family:system-ui;max-width:900px;margin:auto'>"
-            f"<h1>Drift report</h1><p>{summary['timestamp']} - status <b>{summary['status']}</b>"
-            f" - rows {summary['rows']} (labelled {summary['labelled_rows']})</p>"
-            f"<p>Drift share: {summary.get('drift_share', 0):.2f} - retrain: "
-            f"{summary['retrain']}</p><table border=1 cellpadding=4><tr><th>Feature</th>"
-            f"<th>Test</th><th>Stat</th><th>p</th><th>Drift</th></tr>{rows}</table>"
-            f"<h2>Live quality</h2><ul>{live_html or '<li>not enough labels</li>'}</ul>"
-            f"</body></html>")
+    return (
+        f"<html><body style='font-family:system-ui;max-width:900px;margin:auto'>"
+        f"<h1>Drift report</h1><p>{summary['timestamp']} - status <b>{summary['status']}</b>"
+        f" - rows {summary['rows']} (labelled {summary['labelled_rows']})</p>"
+        f"<p>Drift share: {summary.get('drift_share', 0):.2f} - retrain: "
+        f"{summary['retrain']}</p><table border=1 cellpadding=4><tr><th>Feature</th>"
+        f"<th>Test</th><th>Stat</th><th>p</th><th>Drift</th></tr>{rows}</table>"
+        f"<h2>Live quality</h2><ul>{live_html or '<li>not enough labels</li>'}</ul>"
+        f"</body></html>"
+    )
 
 
 def main() -> None:
@@ -96,21 +118,29 @@ def main() -> None:
 
     current = pd.read_csv(args.current) if Path(args.current).stat().st_size > 1 else pd.DataFrame()
     labelled = current.dropna(subset=["actual_price"]) if "actual_price" in current else current[:0]
-    summary: dict = {"timestamp": datetime.now(UTC).isoformat(), "rows": int(len(current)),
-                     "labelled_rows": int(len(labelled)), "retrain": False, "live": None}
+    summary: dict = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        "rows": int(len(current)),
+        "labelled_rows": int(len(labelled)),
+        "retrain": False,
+        "live": None,
+    }
 
     if len(current) < cfg["min_rows"]:
         summary.update(status="insufficient_data", drift_share=None, drifted_features=[])
     else:
         reference = pd.read_csv(path(args.reference))
         summary.update(check(reference, current, cfg))
-        summary["status"] = "drift" if summary["drift_share"] >= cfg["drift_share_threshold"] \
-            else "ok"
+        summary["status"] = (
+            "drift" if summary["drift_share"] >= cfg["drift_share_threshold"] else "ok"
+        )
         if len(labelled) >= 20:
-            summary["live"] = regression_metrics(labelled["actual_price"],
-                                                 labelled["predicted_price"])
-        summary["retrain"] = bool(summary["status"] == "drift"
-                                  and len(labelled) >= cfg["min_labelled_rows"])
+            summary["live"] = regression_metrics(
+                labelled["actual_price"], labelled["predicted_price"]
+            )
+        summary["retrain"] = bool(
+            summary["status"] == "drift" and len(labelled) >= cfg["min_labelled_rows"]
+        )
 
     OUT.mkdir(exist_ok=True)
     (OUT / "drift_summary.json").write_text(json.dumps(summary, indent=2, default=str))
@@ -118,9 +148,22 @@ def main() -> None:
     if gh := os.getenv("GITHUB_OUTPUT"):
         with open(gh, "a") as fh:
             fh.write(f"retrain={'true' if summary['retrain'] else 'false'}\n")
-    print(json.dumps({k: summary.get(k) for k in
-                      ("status", "rows", "labelled_rows", "drift_share", "drifted_features",
-                       "retrain")}, indent=2))
+    print(
+        json.dumps(
+            {
+                k: summary.get(k)
+                for k in (
+                    "status",
+                    "rows",
+                    "labelled_rows",
+                    "drift_share",
+                    "drifted_features",
+                    "retrain",
+                )
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

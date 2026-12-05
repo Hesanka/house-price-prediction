@@ -22,7 +22,16 @@ def fetch(hours: int, version: str | None = None) -> pd.DataFrame:
         rows = conn.execute(QUERY, (hours, version, version)).fetchall()
     records = []
     for rid, ts, ver, source, pred, latency, features, actual in rows:
-        records.append({"request_id": rid, "created_at": ts, "model_version": ver,
-                        "source": source, "predicted_price": pred, "latency_ms": latency,
-                        "actual_price": actual, **(features or {})})
+        records.append(
+            {
+                "request_id": rid,
+                "created_at": ts,
+                "model_version": ver,
+                "source": source,
+                "predicted_price": pred,
+                "latency_ms": latency,
+                "actual_price": actual,
+                **(features or {}),
+            }
+        )
     return pd.DataFrame(records)
