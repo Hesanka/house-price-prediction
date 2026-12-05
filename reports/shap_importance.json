@@ -1,0 +1,65 @@
+{
+  "base_value_log": 16.377774316720537,
+  "features": [
+    {
+      "feature": "house_sqft",
+      "label": "Floor area (sqft)",
+      "mean_abs_shap": 0.18915685701532237
+    },
+    {
+      "feature": "bathrooms",
+      "label": "Bathrooms",
+      "mean_abs_shap": 0.1800719440427595
+    },
+    {
+      "feature": "sub_location",
+      "label": "Sub-location",
+      "mean_abs_shap": 0.172857949352486
+    },
+    {
+      "feature": "land_perches",
+      "label": "Land (perches)",
+      "mean_abs_shap": 0.12374773494910342
+    },
+    {
+      "feature": "lon",
+      "label": "Longitude",
+      "mean_abs_shap": 0.08354847185154675
+    },
+    {
+      "feature": "bedrooms",
+      "label": "Bedrooms",
+      "mean_abs_shap": 0.07211450651082062
+    },
+    {
+      "feature": "lat",
+      "label": "Latitude",
+      "mean_abs_shap": 0.04989633044007886
+    },
+    {
+      "feature": "is_luxury",
+      "label": "Luxury",
+      "mean_abs_shap": 0.04371825377104213
+    },
+    {
+      "feature": "district",
+      "label": "District",
+      "mean_abs_shap": 0.03196605658451711
+    },
+    {
+      "feature": "storeys",
+      "label": "Storeys",
+      "mean_abs_shap": 0.026528311348887043
+    },
+    {
+      "feature": "is_brand_new",
+      "label": "Brand new",
+      "mean_abs_shap": 0.019853813355030246
+    },
+    {
+      "feature": "is_furnished",
+      "label": "Furnished",
+      "mean_abs_shap": 0.003636851731860326
+    }
+  ]
+}

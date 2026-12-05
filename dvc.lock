@@ -1,0 +1,167 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: uv run python -m src.data
+    deps:
+    - path: data/land/land_valuation_indicator_values.csv
+      hash: md5
+      md5: 16af57a11321d068513df52f2c2eaabd
+      size: 3102
+    - path: data/processed/cleaned_22_23_house_catboost_ready.csv
+      hash: md5
+      md5: 6b94404f85e47b21d4fe4b3e8b82a319
+      size: 26570965
+    - path: data/processed/cleaned_25_house_catboost_ready.csv
+      hash: md5
+      md5: 77810f7ab06a03ddd8f9a8391ccaa92f
+      size: 42823036
+    - path: data/production/labelled.csv
+      hash: md5
+      md5: 41f7342afb12d3b37452846bf4b0f600
+      size: 150
+    - path: src/config.py
+      hash: md5
+      md5: 5d396031fe97b16af88337f2a4ed043d
+      size: 381
+    - path: src/data.py
+      hash: md5
+      md5: 0cce2eacd780e691533f9493102ca3fa
+      size: 10555
+    params:
+      params.yaml:
+        data:
+          history_files:
+          - data/processed/cleaned_22_23_house_catboost_ready.csv
+          future_files:
+          - data/processed/cleaned_25_house_catboost_ready.csv
+          lvi_file: data/land/land_valuation_indicator_values.csv
+          production_file: data/production/labelled.csv
+          districts:
+          - colombo
+          - gampaha
+          - kalutara
+          eval_frac: 0.2
+          seed: 42
+          min_price_lkr: 2000000
+          max_price_lkr: 1500000000
+          min_house_sqft: 300
+          max_house_sqft: 15000
+          min_land_perches: 1.5
+          max_land_perches: 200
+          max_bedrooms: 10
+          max_bathrooms: 10
+          min_price_per_sqft: 2000
+          max_price_per_sqft: 150000
+    outs:
+    - path: data/prepared/eval.csv
+      hash: md5
+      md5: 8284f65b62d93c53332372886fb645a6
+      size: 549883
+    - path: data/prepared/future.csv
+      hash: md5
+      md5: 9bf31d519f8eaa6900a772d56a009304
+      size: 1098709
+    - path: data/prepared/train.csv
+      hash: md5
+      md5: 8b15e43ad798ec0e501ef562856c375d
+      size: 2183715
+    - path: models/location_lookup.json
+      hash: md5
+      md5: 4317e94bca3e3b7aa448292ed8f1efd8
+      size: 6184
+  train:
+    cmd: uv run python -m src.train
+    deps:
+    - path: data/prepared/train.csv
+      hash: md5
+      md5: 8b15e43ad798ec0e501ef562856c375d
+      size: 2183715
+    - path: reports/best_params.json
+      hash: md5
+      md5: 8911b5ba93e39eb1962814539e28875e
+      size: 258
+    - path: src/model.py
+      hash: md5
+      md5: c1a8f74203af98aaef36a18b4820e801
+      size: 1798
+    - path: src/train.py
+      hash: md5
+      md5: 4d12c9d60c0593777483514d8c0fe6ac
+      size: 2807
+    params:
+      params.yaml:
+        features:
+          categorical:
+          - district
+          - sub_location
+          numeric:
+          - house_sqft
+          - land_perches
+          - bedrooms
+          - bathrooms
+          - lat
+          - lon
+          - is_brand_new
+          - is_luxury
+          - storeys
+          - is_furnished
+          target: log_real_price
+        model:
+          type: catboost
+          iterations: 2000
+          learning_rate: 0.05
+          depth: 8
+          l2_leaf_reg: 3.0
+          loss_function: RMSE
+          early_stopping_rounds: 100
+          use_tuned: true
+    outs:
+    - path: models/model.cbm
+      hash: md5
+      md5: 5d2f8c80dcd8c9773679afde78703ef7
+      size: 23191848
+    - path: reports/run_info.json
+      hash: md5
+      md5: 0dc00036a40473f3df7edcaa39b7a769
+      size: 710
+  evaluate:
+    cmd: uv run python -m src.evaluate
+    deps:
+    - path: data/prepared/eval.csv
+      hash: md5
+      md5: 8284f65b62d93c53332372886fb645a6
+      size: 549883
+    - path: data/prepared/future.csv
+      hash: md5
+      md5: 9bf31d519f8eaa6900a772d56a009304
+      size: 1098709
+    - path: models/model.cbm
+      hash: md5
+      md5: 5d2f8c80dcd8c9773679afde78703ef7
+      size: 23191848
+    - path: src/evaluate.py
+      hash: md5
+      md5: e63c6c8227bc80b2460b0ff83a28c10a
+      size: 6883
+    - path: src/metrics.py
+      hash: md5
+      md5: f0dc5854f6c77a730686e97ea35abde4
+      size: 1005
+    outs:
+    - path: models/serving_meta.json
+      hash: md5
+      md5: 82d5eb273fb191bc1926e3f46cf1bd0b
+      size: 46
+    - path: reports/eval_metrics.json
+      hash: md5
+      md5: 769c0a688096cf458031df67d77768f8
+      size: 2251
+    - path: reports/figures
+      hash: md5
+      md5: b60b33c567a497a0a42e688c2a204802.dir
+      size: 704414
+      nfiles: 9
+    - path: reports/shap_importance.json
+      hash: md5
+      md5: f87f6ed0811f45a3a727fe6781ecfd9e
+      size: 1499

@@ -1,0 +1,51 @@
+stages:
+  prepare:
+    cmd: uv run python -m src.data
+    deps:
+      - src/data.py
+      - src/config.py
+      - data/processed/cleaned_22_23_house_catboost_ready.csv
+      - data/processed/cleaned_25_house_catboost_ready.csv
+      - data/land/land_valuation_indicator_values.csv
+      - data/production/labelled.csv
+    params:
+      - data
+    outs:
+      - data/prepared/train.csv
+      - data/prepared/eval.csv
+      - data/prepared/future.csv
+      - models/location_lookup.json
+
+  train:
+    cmd: uv run python -m src.train
+    deps:
+      - src/train.py
+      - src/model.py
+      - data/prepared/train.csv
+      - reports/best_params.json
+    params:
+      - model
+      - features
+    outs:
+      - models/model.cbm
+    metrics:
+      - reports/run_info.json:
+          cache: false
+
+  evaluate:
+    cmd: uv run python -m src.evaluate
+    deps:
+      - src/evaluate.py
+      - src/metrics.py
+      - models/model.cbm
+      - data/prepared/eval.csv
+      - data/prepared/future.csv
+    outs:
+      - models/serving_meta.json
+      - reports/figures:
+          cache: false
+    metrics:
+      - reports/eval_metrics.json:
+          cache: false
+      - reports/shap_importance.json:
+          cache: false

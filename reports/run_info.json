@@ -1,0 +1,21 @@
+{
+  "run_id": "2491603598834035aed6321835826df4",
+  "tracking_uri": "local",
+  "git_sha": "61444fc1710420195cf4ea82468ecd41a69441dc",
+  "n_train": 15158,
+  "train_data_sha256": "f7f503078c4e7e42189aa70571ff2d5d665a461e88629acb6df727df579ad032",
+  "model_sha256": "4887a39d644bf2f766b64833fd36e16739cabbab77628d158f282f82bd3e1452",
+  "params": {
+    "iterations": 1496,
+    "learning_rate": 0.0425378509573798,
+    "depth": 10,
+    "l2_leaf_reg": 8.960785365368121,
+    "loss_function": "RMSE",
+    "random_seed": 42,
+    "random_strength": 1.1973169683940732,
+    "bagging_temperature": 0.15601864044243652,
+    "border_count": 254,
+    "one_hot_max_size": 4
+  },
+  "train_seconds": 112.3
+}
