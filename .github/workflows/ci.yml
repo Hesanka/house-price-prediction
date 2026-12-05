@@ -1,0 +1,57 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  DAGSHUB_OWNER: ${{ vars.DAGSHUB_OWNER }}
+  DAGSHUB_REPO: ${{ vars.DAGSHUB_REPO }}
+  DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
+  ALLOW_FIRST_MODEL: ${{ vars.ALLOW_FIRST_MODEL }}
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: make lint
+      - run: make test
+      - name: Pull data + model from DagsHub
+        run: make dvc-auth && uv run dvc pull
+      - name: Pipeline is up to date with committed lock
+        run: uv run dvc status
+      - name: Quality gate (champion vs challenger)
+        run: uv run python -m src.gate --report reports/gate_report.md
+      - name: Report
+        if: always()
+        run: cat reports/gate_report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Comment on PR
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if test -f reports/gate_report.md; then
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file reports/gate_report.md
+          fi
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci && npm run build

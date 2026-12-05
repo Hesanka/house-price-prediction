@@ -1,0 +1,66 @@
+name: Retrain
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Why retrain?
+        default: manual
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: retraining
+  cancel-in-progress: false
+
+env:
+  DAGSHUB_OWNER: ${{ vars.DAGSHUB_OWNER }}
+  DAGSHUB_REPO: ${{ vars.DAGSHUB_REPO }}
+  DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
+  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: make dvc-auth && uv run dvc pull
+      - name: Export labelled production rows (feedback)
+        id: data
+        run: |
+          uv run python -m monitoring.export --hours 720 --labelled-only \
+            --append-to data/production/labelled.csv
+          uv run dvc add data/production/labelled.csv
+          if git diff --quiet -- data/production/labelled.csv.dvc; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.data.outputs.changed == 'true'
+        run: uv run dvc repro
+      - if: steps.data.outputs.changed == 'true'
+        id: gate
+        run: uv run python -m src.gate --report reports/gate_report.md
+      - if: always()
+        run: cat reports/gate_report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: steps.data.outputs.changed == 'true'
+        run: uv run dvc push
+      - name: Open review PR
+        if: steps.data.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="retrain/${GITHUB_RUN_ID}"
+          git switch -c "$BRANCH"
+          git add data/production/labelled.csv.dvc dvc.lock reports/
+          git commit -m "Retrain model: $REASON"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Retrained model ($REASON)" --body-file reports/gate_report.md
