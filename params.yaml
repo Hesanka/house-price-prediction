@@ -4,6 +4,10 @@ data:
     - data/processed/cleaned_22_23_house_catboost_ready.csv
   future_files:             # Dec 2025 - Jan 2026 listings: out-of-time test + production replay
     - data/processed/cleaned_25_house_catboost_ready.csv
+  recent_file: data/raw/ikman_western_houses.csv   # Nov-Dec 2026 raw scrape
+  recent_scraped_on: "2026-12-05"
+  recent_exclude_files:                            # drop ads already in older scrapes
+    - data/raw/ikman_western_houses_2025.csv
   lvi_file: data/land/land_valuation_indicator_values.csv
   production_file: data/production/labelled.csv   # feedback from the live app (DVC)
   districts: [colombo, gampaha, kalutara]

@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from src.config import load_params, path
+from src.ingest import load_raw_ikman
 
 SQFT_PER_PERCH = 272.25
 
@@ -206,6 +207,11 @@ def fill_coordinates(df: pd.DataFrame, lookup: dict) -> pd.DataFrame:
             for d, s in zip(df["district"], df["sub_location"], strict=True)
         ]
         df[coord] = df[coord].fillna(pd.Series(mapped, index=df.index))
+        # Unseen sub-location: fall back to the district centroid (same rule as the API).
+        centroid = {
+            d: float(np.median([v[coord] for v in locs.values()])) for d, locs in lookup.items()
+        }
+        df[coord] = df[coord].fillna(df["district"].map(centroid))
     return df
 
 
@@ -239,6 +245,14 @@ def main() -> None:
     history = fill_coordinates(history, lookup)
     future = fill_coordinates(future, lookup)
 
+    # Newest scrape (Dec 2026, raw ikman format): second out-of-time test + replay batch.
+    recent = pd.DataFrame(columns=OUTPUT_COLUMNS)
+    if dp.get("recent_file"):
+        raw_recent = load_raw_ikman(
+            dp["recent_file"], dp["recent_scraped_on"], dp.get("recent_exclude_files")
+        )
+        recent = fill_coordinates(add_target(clean(raw_recent, params), lvi), lookup)
+
     rng = np.random.default_rng(dp["seed"])
     is_eval = rng.random(len(history)) < dp["eval_frac"]
     train, eval_ = history[~is_eval], history[is_eval]
@@ -252,7 +266,8 @@ def main() -> None:
 
     out_dir = path("data/prepared")
     out_dir.mkdir(parents=True, exist_ok=True)
-    for name, frame in (("train", train), ("eval", eval_), ("future", future)):
+    splits = (("train", train), ("eval", eval_), ("future", future), ("recent", recent))
+    for name, frame in splits:
         frame[OUTPUT_COLUMNS].to_csv(out_dir / f"{name}.csv", index=False)
 
     models_dir = path("models")
@@ -264,7 +279,7 @@ def main() -> None:
     }
     (models_dir / "location_lookup.json").write_text(json.dumps(meta, indent=1))
 
-    print(f"train={len(train)} eval={len(eval_)} future={len(future)}")
+    print(f"train={len(train)} eval={len(eval_)} future={len(future)} recent={len(recent)}")
     print(f"sub_locations with coordinates: {sum(len(v) for v in lookup.values())}")
 
 

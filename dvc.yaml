@@ -4,6 +4,9 @@ stages:
     deps:
       - src/data.py
       - src/config.py
+      - src/ingest.py
+      - data/raw/ikman_western_houses.csv
+      - data/raw/ikman_western_houses_2025.csv
       - data/processed/cleaned_22_23_house_catboost_ready.csv
       - data/processed/cleaned_25_house_catboost_ready.csv
       - data/land/land_valuation_indicator_values.csv
@@ -14,6 +17,7 @@ stages:
       - data/prepared/train.csv
       - data/prepared/eval.csv
       - data/prepared/future.csv
+      - data/prepared/recent.csv
       - models/location_lookup.json
 
   train:
@@ -40,6 +44,7 @@ stages:
       - models/model.cbm
       - data/prepared/eval.csv
       - data/prepared/future.csv
+      - data/prepared/recent.csv
     outs:
       - models/serving_meta.json
       - reports/figures:
