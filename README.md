@@ -5,11 +5,11 @@ rooms and location, explains every estimate with **SHAP**, and runs as a monitor
 
 | | Link |
 |---|---|
-| Live app (Streamlit Community Cloud) | `https://<app>.streamlit.app` (sleeps when idle: click "wake up", ~1 min) |
-| Production model (HF model repo, `main` + one tag per release) | `https://huggingface.co/<hf-user>/western-house-price-model` |
-| Monitoring dashboard (Vercel) | `https://<project>.vercel.app` |
-| Dataset + data card (HF Datasets) | `https://huggingface.co/datasets/<hf-user>/western-province-house-prices` |
-| Data & experiments (DagsHub: DVC + MLflow) | `https://dagshub.com/<user>/house-price-prediction` |
+| Live app (Streamlit Community Cloud) | `https://house-price-prediction-dxfxhtfjebs9w6appnfmh2p.streamlit.app` (sleeps when idle: click "wake up", ~1 min) |
+| Production model (HF model repo, `main` + one tag per release) | `https://huggingface.co/Hesanka/western-house-price-model` |
+| Monitoring dashboard (Vercel) | `https://house-price-prediction-green-nine.vercel.app` |
+| Dataset + data card (HF Datasets) | `https://huggingface.co/datasets/Hesanka/western-province-house-prices` |
+| Data & experiments (DagsHub: DVC + MLflow) | `https://dagshub.com/Hesanka/house-price-prediction` |
 
 ## Why
 House prices in the Western Province moved sharply after the 2022 economic crisis, and
