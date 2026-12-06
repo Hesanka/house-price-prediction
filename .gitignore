@@ -44,3 +44,6 @@ docs/*.pdf
 
 # Hugging Face model downloads (app/fetch_model.py)
 .model_cache/
+
+# secrets
+/secrets.txt
