@@ -102,7 +102,8 @@ the git commit of the code that produced it.
 """
 
 
-def publish(api: HfApi, repo: str, sha: str) -> None:
+def publish(api: HfApi, repo: str, sha: str) -> str:
+    """Upload the release; return the Hugging Face commit id it was published as."""
     digest = hashlib.sha256(Path("models/model.cbm").read_bytes()).hexdigest()
     metrics = load_metrics()
     release = {
@@ -123,12 +124,16 @@ def publish(api: HfApi, repo: str, sha: str) -> None:
         commit = api.upload_folder(
             repo_id=repo, repo_type="model", folder_path=tmp, commit_message=f"Release {sha}"
         )
-    api.create_tag(repo, tag=sha, revision=commit.oid, repo_type="model", exist_ok=True)
-    print(f"published https://huggingface.co/{repo} (tag {sha[:8]}, sha256 {digest[:12]})")
+    # A 40-hex tag name is read by the Hub as a commit id and cannot be downloaded from, so the
+    # tag gets a prefix; release.json still carries the full git SHA.
+    tag = f"release-{sha[:12]}"
+    api.create_tag(repo, tag=tag, revision=commit.oid, repo_type="model", exist_ok=True)
+    print(f"published https://huggingface.co/{repo} (tag {tag}, sha256 {digest[:12]})")
+    return commit.oid
 
 
-def smoke(repo: str, sha: str) -> None:
-    p = load_predictor(repo, sha)
+def smoke(repo: str, sha: str, revision: str) -> None:
+    p = load_predictor(repo, revision)
     assert p.version == sha, f"release.json says {p.version}, expected {sha}"
     result = p.predict(HouseFeatures(**SAMPLE))
     assert result["predicted_price_lkr"] > 0, result
@@ -154,9 +159,9 @@ def main() -> None:
 
     sha = git_sha()
     require_pushed(sha)
-    publish(HfApi(token=os.environ["HF_TOKEN"]), args.model_repo, sha)
+    revision = publish(HfApi(token=os.environ["HF_TOKEN"]), args.model_repo, sha)
     if not args.skip_smoke:
-        smoke(args.model_repo, sha)
+        smoke(args.model_repo, sha, revision)
 
 
 if __name__ == "__main__":
