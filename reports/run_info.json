@@ -1,10 +1,10 @@
 {
-  "run_id": "2dd682a7389f4d9b8be1edc269b461f3",
+  "run_id": "b4b7d386bd8941beb8c19273bb3dfa74",
   "tracking_uri": "https://dagshub.com/Hesanka/house-price-prediction.mlflow",
-  "git_sha": "ecfd806b2ae25dca79bc8b6a2b2c19974075af27",
-  "n_train": 15158,
-  "train_data_sha256": "f7f503078c4e7e42189aa70571ff2d5d665a461e88629acb6df727df579ad032",
-  "model_sha256": "7e19c1e93ed77391f6be642b60614b6c5f24e279761b529179892e809f212a29",
+  "git_sha": "d40b0e0fe3d63f2aaf372483c382cd41de9804ed",
+  "n_train": 15458,
+  "train_data_sha256": "c4aee2e4118f2a711638cbc8ac25eb584317446a3f11307a808f2ffa112af5c4",
+  "model_sha256": "afff5b9ec5fe07ed6fce07b0a12a79ac7a99cf34a74d29e11ce8b7d217fd2b7b",
   "params": {
     "iterations": 1496,
     "learning_rate": 0.0425378509573798,
@@ -17,5 +17,5 @@
     "border_count": 254,
     "one_hot_max_size": 4
   },
-  "train_seconds": 113.7
+  "train_seconds": 15.0
 }
