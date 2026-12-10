@@ -5,8 +5,8 @@ stages:
     deps:
     - path: data/land/land_valuation_indicator_values.csv
       hash: md5
-      md5: 16af57a11321d068513df52f2c2eaabd
-      size: 3102
+      md5: b825e51debe8d1c9ee7503186adedfe6
+      size: 3071
     - path: data/processed/cleaned_22_23_house_catboost_ready.csv
       hash: md5
       md5: 6b94404f85e47b21d4fe4b3e8b82a319
@@ -17,8 +17,8 @@ stages:
       size: 42823036
     - path: data/production/labelled.csv
       hash: md5
-      md5: 41f7342afb12d3b37452846bf4b0f600
-      size: 150
+      md5: 102bc6d0efe9d60e42c9ac49ef00d024
+      size: 42622
     - path: data/raw/ikman_western_houses.csv
       hash: md5
       md5: 14a81644aaa7ec0f234509b8c5478491
@@ -33,8 +33,8 @@ stages:
       size: 381
     - path: src/data.py
       hash: md5
-      md5: bd509c6a9e5a20fae5728544d48ffc41
-      size: 11345
+      md5: 22679e07557735a58183c07fce1ce575
+      size: 11058
     - path: src/ingest.py
       hash: md5
       md5: 707f3a28c2beb5d5e5681b1e1007b995
@@ -71,35 +71,35 @@ stages:
     outs:
     - path: data/prepared/eval.csv
       hash: md5
-      md5: 8284f65b62d93c53332372886fb645a6
-      size: 549883
+      md5: 360633e979854ba84fce5aed4b0dfcdc
+      size: 546064
     - path: data/prepared/future.csv
       hash: md5
-      md5: 9bf31d519f8eaa6900a772d56a009304
-      size: 1098709
+      md5: dbc01e2ad097f8124686f39d4c8a26c4
+      size: 1091093
     - path: data/prepared/recent.csv
       hash: md5
-      md5: 2318afc81c15ebf64acad4f5dc1d7006
-      size: 163218
+      md5: 5f07275beda34d9fbe543634b923c257
+      size: 162050
     - path: data/prepared/train.csv
       hash: md5
-      md5: 8b15e43ad798ec0e501ef562856c375d
-      size: 2183715
+      md5: c1e400b4b81f3e3677e1308bc50137d3
+      size: 2236611
     - path: models/location_lookup.json
       hash: md5
-      md5: 4317e94bca3e3b7aa448292ed8f1efd8
-      size: 6184
+      md5: b4827eafd30ed479fc117276413843f5
+      size: 5814
   train:
     cmd: uv run python -m src.train
     deps:
     - path: data/prepared/train.csv
       hash: md5
-      md5: 8b15e43ad798ec0e501ef562856c375d
-      size: 2183715
+      md5: c1e400b4b81f3e3677e1308bc50137d3
+      size: 2236611
     - path: reports/best_params.json
       hash: md5
-      md5: 8911b5ba93e39eb1962814539e28875e
-      size: 258
+      md5: eefc8e3d5ac0b63b2f89f3ee11940372
+      size: 249
     - path: src/model.py
       hash: md5
       md5: c1a8f74203af98aaef36a18b4820e801
@@ -138,35 +138,35 @@ stages:
     outs:
     - path: models/model.cbm
       hash: md5
-      md5: c018661d857e977c519b1dd2d0dfd31f
-      size: 23191848
+      md5: 87680569450ef45d05b2d26768f6ea8c
+      size: 23571396
     - path: reports/run_info.json
       hash: md5
-      md5: 2ae7d38c344cec01bac392d2aa9cdbfd
-      size: 762
+      md5: 2bb57425357a92d7d128a8827f594728
+      size: 741
   evaluate:
     cmd: uv run python -m src.evaluate
     deps:
     - path: data/prepared/eval.csv
       hash: md5
-      md5: 8284f65b62d93c53332372886fb645a6
-      size: 549883
+      md5: 360633e979854ba84fce5aed4b0dfcdc
+      size: 546064
     - path: data/prepared/future.csv
       hash: md5
-      md5: 9bf31d519f8eaa6900a772d56a009304
-      size: 1098709
+      md5: dbc01e2ad097f8124686f39d4c8a26c4
+      size: 1091093
     - path: data/prepared/recent.csv
       hash: md5
-      md5: 2318afc81c15ebf64acad4f5dc1d7006
-      size: 163218
+      md5: 5f07275beda34d9fbe543634b923c257
+      size: 162050
     - path: models/model.cbm
       hash: md5
-      md5: c018661d857e977c519b1dd2d0dfd31f
-      size: 23191848
+      md5: 87680569450ef45d05b2d26768f6ea8c
+      size: 23571396
     - path: src/evaluate.py
       hash: md5
-      md5: dd1e3edec1ab290462d67ffc553cc1ef
-      size: 7793
+      md5: 2d82e27cff7329a14a0f995226fabf70
+      size: 7586
     - path: src/metrics.py
       hash: md5
       md5: f0dc5854f6c77a730686e97ea35abde4
@@ -174,18 +174,18 @@ stages:
     outs:
     - path: models/serving_meta.json
       hash: md5
-      md5: 82d5eb273fb191bc1926e3f46cf1bd0b
-      size: 46
+      md5: 1b119a39db2d508f58527c26a1c61926
+      size: 45
     - path: reports/eval_metrics.json
       hash: md5
-      md5: b591c418eaccd2b787fd3d7d92580d9e
-      size: 3844
+      md5: a8509fa685e6a526a4858f195389607f
+      size: 3727
     - path: reports/figures
       hash: md5
-      md5: cd520a6cb861e8c1fa374a778780efbd.dir
-      size: 704825
+      md5: 1249813224edf31d9e6001326988b7d6.dir
+      size: 759581
       nfiles: 9
     - path: reports/shap_importance.json
       hash: md5
-      md5: f87f6ed0811f45a3a727fe6781ecfd9e
-      size: 1499
+      md5: 870ecf720ba3791e7e3b9f6c2460b28e
+      size: 1435
